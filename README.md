@@ -4,7 +4,7 @@ This is a save editor for the amazing ACT game [Blazblue Entropy Effect](https:/
 I noticed that there's [another repository](https://github.com/justlovediaodiao/BlazblueEntropyEffectSaveEditor) for save editing of this game on GitHub, but it seems struggling with the protobuf format. After I decided to give it a try, luckily it turns out that the protobuf definition is right in the game's JS land. So here's this save editor.
 
 ## Install
-Instead of using a fixed version of [`node-lz4` libarary](https://github.com/constfold/node-lz4), the current repo using the lz4.dll directly copied from the game to ensure consistency.
+Instead of using a fixed version of [`node-lz4` libarary](https://github.com/constfold/node-lz4), the current repo using the lz4.dll directly copied from the game to ensure consistency. This means you have to run this tool on Windows.
 
 I also include a package.json file for more flexible usage of this repo.
 
@@ -25,7 +25,7 @@ Current default save root is:
 %USERPROFILE%\AppData\LocalLow\91Act\BlazblueEntropyEffect\Steam\%STEAM_USER_ID%\Save
 ```
 
-Set `%USERID%` yourself before running the commands. Either by dirrectly modify config file or inject STEAM_USER_ID env param.
+Set `%STEAM_USER_ID%` yourself before running the commands. Either by dirrectly modify config file or inject STEAM_USER_ID env param.
 
 ## Commands
 
