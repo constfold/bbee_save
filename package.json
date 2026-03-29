@@ -1,0 +1,15 @@
+{
+  "name": "bbee-save",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Save unpack/pack tooling for BlazBlue Entropy Effect",
+  "main": "main.js",
+  "scripts": {
+    "unpack": "node main.js unpack",
+    "pack": "node main.js pack",
+    "test": "node main.js test"
+  },
+  "dependencies": {
+    "koffi": "^2.15.2"
+  }
+}

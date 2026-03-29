@@ -2,8 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BuildXlsx = exports.PBEncode = exports.PBDecode = exports.GetPBTypeByName = void 0;
 // const csharp_1 = require("csharp");
-const minimal_1 = require("./protobufjs/minimal");
-const pb = require("./Gen/pbdef");
+const minimal_1 = require("../protobufjs/minimal");
+const pb = require("../Gen/pbdef");
 // const macros_1 = require("./macros");
 const deepFind = function (obj, path) {
     let paths = path.split('.'), current = obj, i = 0;

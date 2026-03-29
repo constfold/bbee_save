@@ -1,2 +1,4 @@
 /node_modules
+/.cache
 save.json
+save.slot*.json
