@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DataSaveCore = void 0;
-const ProtobufTools_1 = require("../ProtobufTools");
+const ProtobufTools_1 = require("./ProtobufTools");
 const Util_1 = require("./Util");
 var DataSaveCore;
 (function (DataSaveCore) {

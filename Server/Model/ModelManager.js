@@ -15,8 +15,15 @@ const Task_1 = require("./Task");
 const Notepad_1 = require("./Notepad");
 const MessageBoard_1 = require("./MessageBoard");
 const Quest_1 = require("./Quest");
+const BattleBossRush_1 = require("./BattleBossRush");
+const SecondBreedDungeon_1 = require("./SecondBreedDungeon");
+const DeadCell_1 = require("./DeadCell");
+const PlayerNewSummary_1 = require("./PlayerNewSummary");
+const PlayerNewFesActorPack_1 = require("./PlayerNewFesActorPack");
+const BreedDungeonPreparePhases_1 = require("./BreedDungeonPreparePhases");
+const PlayerSplitStruct_1 = require("./PlayerSplitStruct");
 // const Xlsx_1 = require("../../Gen/Xlsx");
-const ProtobufTools_1 = require("../../ProtobufTools");
+const ProtobufTools_1 = require("../../Core/ProtobufTools");
 const Util_1 = require("../../Core/Util");
 var ServerModel;
 (function (ServerModel) {
@@ -38,6 +45,24 @@ var ServerModel;
         model.set(Notepad_1.ModelNotepad.name, Notepad_1.ModelNotepad.NewInstance());
         model.set(MessageBoard_1.ModelMessageBoard.name, MessageBoard_1.ModelMessageBoard.NewInstance());
         model.set(Quest_1.ModelQuest.name, Quest_1.ModelQuest.NewInstance());
+        model.set(BattleBossRush_1.ModelBattleBossRush.name, BattleBossRush_1.ModelBattleBossRush.NewInstance());
+        model.set(SecondBreedDungeon_1.ModelSecondBreedDungeon.name, SecondBreedDungeon_1.ModelSecondBreedDungeon.NewInstance());
+        model.set(DeadCell_1.ModelDeadCell.name, DeadCell_1.ModelDeadCell.NewInstance());
+        model.set(PlayerNewSummary_1.ModelPlayerNewSummary.name, PlayerNewSummary_1.ModelPlayerNewSummary.NewInstance());
+        model.set(PlayerNewFesActorPack_1.ModelPlayerNewFesActorPack.name, PlayerNewFesActorPack_1.ModelPlayerNewFesActorPack.NewInstance());
+        model.set(PlayerSplitStruct_1.ModelPlayerNewItemPack.name, PlayerSplitStruct_1.ModelPlayerNewItemPack.NewInstance());
+        model.set(PlayerSplitStruct_1.ModelPlayerNewBaseActorPack.name, PlayerSplitStruct_1.ModelPlayerNewBaseActorPack.NewInstance());
+        model.set(PlayerSplitStruct_1.ModelPlayerNewCurrencyPack.name, PlayerSplitStruct_1.ModelPlayerNewCurrencyPack.NewInstance());
+        model.set(PlayerSplitStruct_1.ModelPlayerNewDungeonInfo.name, PlayerSplitStruct_1.ModelPlayerNewDungeonInfo.NewInstance());
+        model.set(PlayerSplitStruct_1.ModelPlayerNewSkinPack.name, PlayerSplitStruct_1.ModelPlayerNewSkinPack.NewInstance());
+        model.set(PlayerSplitStruct_1.ModelPlayerNewConsciousCrystalPack.name, PlayerSplitStruct_1.ModelPlayerNewConsciousCrystalPack.NewInstance());
+        model.set(PlayerSplitStruct_1.ModelPlayerNewExtraState.name, PlayerSplitStruct_1.ModelPlayerNewExtraState.NewInstance());
+        model.set(PlayerSplitStruct_1.ModelPlayerNewHeatRecord.name, PlayerSplitStruct_1.ModelPlayerNewHeatRecord.NewInstance());
+        model.set(PlayerSplitStruct_1.ModelPlayerNewMusicPack.name, PlayerSplitStruct_1.ModelPlayerNewMusicPack.NewInstance());
+        model.set(PlayerSplitStruct_1.ModelPlayerNewConsciousInfo.name, PlayerSplitStruct_1.ModelPlayerNewConsciousInfo.NewInstance());
+        model.set(PlayerSplitStruct_1.ModelPlayerNewBossRushRecord.name, PlayerSplitStruct_1.ModelPlayerNewBossRushRecord.NewInstance());
+        model.set(PlayerSplitStruct_1.ModelPlayerNewRecord.name, PlayerSplitStruct_1.ModelPlayerNewRecord.NewInstance());
+        model.set(BreedDungeonPreparePhases_1.ModelBreedDungeonPreparePhases.name, BreedDungeonPreparePhases_1.ModelBreedDungeonPreparePhases.NewInstance());
         return model;
     }
     function ResetModelMap() {
@@ -175,9 +200,11 @@ var ServerModel;
             if (model) {
                 let [message, _] = getModelMessage(ds, messageJson.type, index);
                 if (message) {
-                    let jsonObj = model.BytesToJson(message.data);
-                    if (jsonObj)
-                        messageJson.data = jsonObj;
+                    if (Object.prototype.hasOwnProperty.call(message, "data")) {
+                        let jsonObj = model.BytesToJson(message.data);
+                        if (jsonObj)
+                            messageJson.data = jsonObj;
+                    }
                 }
             }
             else {
@@ -192,6 +219,9 @@ var ServerModel;
         for (let messageJson of archive.messages) {
             let model = allModel.get(messageJson.type);
             if (model) {
+                if (!Object.prototype.hasOwnProperty.call(messageJson, "data")) {
+                    continue;
+                }
                 if (typeof messageJson.data == "string") {
                     console.warn("Archive", `model type: ${messageJson.type} will preserve data`);
                 }
@@ -203,7 +233,32 @@ var ServerModel;
                 console.warn("Archive", `Get model failed. model type: ${messageJson.type}`);
             }
         }
-        return pbdef_1.DataSave.fromObject(archive);
+        let ds = pbdef_1.DataSave.create();
+        if (archive.id != null) {
+            ds.id = archive.id;
+        }
+        if (archive.summary != null) {
+            ds.summary = pbdef_1.DataSave.Summary.fromObject(archive.summary);
+        }
+        if (archive.savedTimes != null) {
+            ds.savedTimes = archive.savedTimes;
+        }
+        if (archive.finalBossPass != null) {
+            ds.finalBossPass = archive.finalBossPass;
+        }
+        if (archive.inheritEaData != null) {
+            ds.inheritEaData = archive.inheritEaData;
+        }
+        ds.messages = archive.messages.map((messageJson) => {
+            let message = pbdef_1.DataSave.Message.create({
+                type: messageJson.type,
+            });
+            if (Object.prototype.hasOwnProperty.call(messageJson, "data")) {
+                message.data = messageJson.data;
+            }
+            return message;
+        });
+        return ds;
     }
     ServerModel.Serialize = Serialize;
     function inheritSummary(from, to) {

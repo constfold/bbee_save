@@ -1,48 +1,59 @@
-const Buffer = require('buffer').Buffer
-const lz4 = require('./node-lz4')
-const pbdef_1 = require("./Gen/pbdef");
-const ProtobufTools_1 = require("./ProtobufTools");
-const ModelManager_1 = require("./Server/Model/ModelManager");
+"use strict";
 
-var fs = require('fs')
+const unpack = require("./scripts/unpack");
+const pack = require("./scripts/pack");
+const test = require("./scripts/test");
 
-const readSave = (path) => {
-    const compressBytes = fs.readFileSync(path)
-
-    const arrBuffer = lz4.decode(compressBytes, {
-        streamChecksum: false,
-        streamSize: true,
-        blockIndependence: true,
-        blockChecksum: false,
-        blockMaxSize: 64 << 10 // 64kb
-    })
-
-    const ds = (0, ProtobufTools_1.PBDecode)(pbdef_1.DataSave, arrBuffer);
-
-    const archive = ModelManager_1.ServerModel.Deserialize(ds);
-
-    fs.writeFileSync("save.json", JSON.stringify(archive, null, 4))
+function printUsage() {
+    console.log("Usage:");
+    console.log("  node main.js unpack <slot>");
+    console.log("  node main.js pack <slot>");
+    console.log("  node main.js test <slot>");
+    console.log("Examples:");
+    console.log("  npm run unpack -- 2");
+    console.log("  npm run pack -- 2");
+    console.log("  npm run test -- 2");
 }
 
-const writeSave = (path) => {
-    const archive = JSON.parse(fs.readFileSync("save.json"))
+function runCli(argv) {
+    const command = argv[2];
+    if (!command || command === "--help" || command === "-h") {
+        printUsage();
+        return 0;
+    }
 
-    const ds = ModelManager_1.ServerModel.Serialize(archive)
+    const slot = Number(argv[3]);
+    if (!Number.isInteger(slot) || slot <= 0) {
+        throw new Error(`Invalid slot: ${argv[3]}`);
+    }
 
-    const arrBuffer = (0, ProtobufTools_1.PBEncode)(ds);
-
-    const compressBytes = lz4.encode(arrBuffer, {
-        streamChecksum: false,
-        streamSize: true,
-        blockIndependence: true,
-        blockChecksum: false,
-        blockMaxSize: 64 << 10 // 64kb
-    })
-
-    fs.writeFileSync(path, compressBytes)
+    switch (command) {
+        case "unpack":
+            console.log(JSON.stringify(unpack(slot), null, 2));
+            return 0;
+        case "pack":
+            console.log(JSON.stringify(pack(slot), null, 2));
+            return 0;
+        case "test":
+            const result = test(slot);
+            console.log(JSON.stringify(result, null, 2));
+            return result.binarySame ? 0 : 1;
+        default:
+            console.error(`Unknown command: ${command}. Try 'npm run --help'.`);
+            return 1;
+    }
 }
 
-const SAVE_PATH = 'THE://PATH/TO/YOUR_SAVE'
+if (require.main === module) {
+    try {
+        process.exitCode = runCli(process.argv);
+    }
+    catch (error) {
+        console.error(error.message);
+        process.exitCode = 1;
+    }
+}
 
-readSave(SAVE_PATH)
-writeSave(SAVE_PATH)
+module.exports = {
+    runCli,
+};
